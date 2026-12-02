@@ -122,11 +122,7 @@ public class AsignadorCine : IAsignadorLugar
         }
 
         // Ordenamos por distancia al 4 y luego por número; el orden resultante es el orden de entrega.
-        return disponibles
-            .OrderBy(lugar => Math.Abs(lugar.Numero - NumeroCentral))
-            .ThenBy(lugar => lugar.Numero)
-            .Take(cantidad)
-            .ToList();
+        return disponibles.OrderBy(lugar => Math.Abs(lugar.Numero - NumeroCentral)).ThenBy(lugar => lugar.Numero).Take(cantidad).ToList();
     }
 }
 
