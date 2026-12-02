@@ -73,6 +73,10 @@ public class Menu
 
     // ───────────── Pantalla principal ─────────────
 
+    // Pistas para pedir sesión y zona: salen del catálogo, no de texto escrito a mano.
+    private string PistaSesion => $"Película (ID, ej. {_motor.Sesiones.FirstOrDefault()?.Id ?? "ID"})";
+    private string PistaZona => $"Zona ({string.Join(" / ", _motor.Sesiones.SelectMany(MotorReservas.ZonasDe).Distinct())})";
+
     private void MostrarEncabezado()
     {
         string titulo = $"{_perfil.ToUpperInvariant()} · RESERVAS DE BOLETOS";
@@ -132,8 +136,8 @@ public class Menu
 
     private void ConsultarDisponibilidad()
     {
-        string idSesion = Leer("Película (ID, ej. CIN-01)");
-        string zona = Leer("Zona (Centro / Lateral)");
+        string idSesion = Leer(PistaSesion);
+        string zona = Leer(PistaZona);
         IReadOnlyList<Lugar> disponibles = _motor.ConsultarDisponibles(idSesion, zona);
 
         Sesion sesion = _motor.Sesiones.First(s => s.Id.Equals(idSesion.Trim(), StringComparison.OrdinalIgnoreCase));
@@ -151,15 +155,15 @@ public class Menu
 
     private void Solicitar()
     {
-        string idSesion = Leer("Película (ID, ej. CIN-01)");
-        string userName = Leer("User_Name");
-        string zona = Leer("Zona (Centro / Lateral)");
+        string idSesion = Leer(PistaSesion);
+        string cliente = Leer("Cliente");
+        string zona = Leer(PistaZona);
         if (!LeerEntero("Boletos", out int cantidad))
         {
             return;
         }
 
-        Reserva reserva = _motor.Solicitar(idSesion, userName, zona, cantidad);
+        Reserva reserva = _motor.Solicitar(idSesion, cliente, zona, cantidad);
         Guardar();
         _avisos.Clear(); // El resultado ya se muestra abajo; evitamos repetirlo.
         if (reserva.Estado == EstadoReserva.EnEspera)
@@ -168,7 +172,7 @@ public class Menu
         }
         else
         {
-            Exito($"Reserva {reserva.Id} apartada para {reserva.User_Name}.");
+            Exito($"Reserva {reserva.Id} apartada para {reserva.Cliente}.");
             Console.WriteLine($"    Asientos: {string.Join(", ", reserva.Lugares)}");
             Console.WriteLine($"    Importe:  ${reserva.Importe:0.##} MXN");
             Console.WriteLine($"    Confirma antes del minuto {reserva.Plazo}.");
@@ -222,14 +226,14 @@ public class Menu
             return;
         }
 
-        Fila(($"{"ID",-4}{"Estado",-11}{"Folio",-6}{"Película",-9}{"Zona",-8}{"Bol",-4}{"User_Name",-11}{"Importe",-8}Asientos", ConsoleColor.DarkGray));
+        Fila(($"{"ID",-4}{"Estado",-11}{"Folio",-6}{"Película",-9}{"Zona",-8}{"Bol",-4}{"Cliente",-11}{"Importe",-8}Asientos", ConsoleColor.DarkGray));
         foreach (Reserva r in historial)
         {
             string importe = r.Lugares.Count > 0 ? $"${r.Importe:0.##}" : "-";
             string asientos = r.Lugares.Count > 0 ? string.Join(",", r.Lugares) : "-";
             Fila(($"{r.Id,-4}", null),
                  ($"{r.Estado,-11}", ColorDe(r.Estado)),
-                 ($"{r.Folio?.ToString() ?? "-",-6}{r.IdSesion,-9}{r.Zona,-8}{r.Cantidad,-4}{Recortar(r.User_Name, 10),-11}{importe,-8}{asientos}", null));
+                 ($"{r.Folio?.ToString() ?? "-",-6}{r.IdSesion,-9}{r.Zona,-8}{r.Cantidad,-4}{Recortar(r.Cliente, 10),-11}{importe,-8}{asientos}", null));
         }
         // El plazo de las pendientes, aparte para que la tabla quepa.
         foreach (Reserva r in historial.Where(r => r.Estado == EstadoReserva.Pendiente))

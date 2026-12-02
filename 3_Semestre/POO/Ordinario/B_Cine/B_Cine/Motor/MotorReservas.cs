@@ -133,6 +133,11 @@ public class MotorReservas
         {
             throw new InvalidOperationException("Los minutos deben ser un entero positivo.");
         }
+        // Reserva margen para el plazo de un apartado que se promueva después (Reloj + MinutosApartado).
+        if (minutos > int.MaxValue - MinutosApartado - Reloj)
+        {
+            throw new InvalidOperationException("El reloj no puede pasar del máximo entero.");
+        }
         Reloj += minutos;
 
         // 1. Primero vencen todas las pendientes cuyo plazo se alcanzó.
@@ -143,7 +148,7 @@ public class MotorReservas
         foreach (Reserva reserva in vencidas)
         {
             reserva.Vencer();
-            Aviso?.Invoke($"Reserva {reserva.Id} ({reserva.User_Name}) venció y liberó {string.Join(", ", reserva.Lugares)}.");
+            Aviso?.Invoke($"Reserva {reserva.Id} ({reserva.Cliente}) venció y liberó {string.Join(", ", reserva.Lugares)}.");
         }
 
         // 2. Después se atienden las colas de las zonas que liberaron lugares.
@@ -196,7 +201,7 @@ public class MotorReservas
             string problema = $"La reserva {reserva.Id} no es válida";
             Sesion sesion = _catalogo.Find(s => s.Id == reserva.IdSesion)
                 ?? throw new InvalidDataException($"{problema}: la sesión {reserva.IdSesion} no existe.");
-            if (string.IsNullOrWhiteSpace(reserva.User_Name) || reserva.Cantidad < 1 || reserva.Lugares == null
+            if (string.IsNullOrWhiteSpace(reserva.Cliente) || reserva.Cantidad < 1 || reserva.Lugares == null
                 || !sesion.Lugares.Any(l => l.Zona == reserva.Zona))
             {
                 throw new InvalidDataException($"{problema}: datos incompletos.");
@@ -295,7 +300,7 @@ public class MotorReservas
             decimal importe = _precio.CalcularTotal(sesion, CrearSolicitud(siguiente), asignados);
             siguiente.Apartar(asignados.Select(l => l.Codigo), importe, Reloj + MinutosApartado);
             cola.Dequeue();
-            Aviso?.Invoke($"Reserva {siguiente.Id} ({siguiente.User_Name}) apartó {string.Join(", ", siguiente.Lugares)} hasta el minuto {siguiente.Plazo}.");
+            Aviso?.Invoke($"Reserva {siguiente.Id} ({siguiente.Cliente}) apartó {string.Join(", ", siguiente.Lugares)} hasta el minuto {siguiente.Plazo}.");
         }
     }
 
@@ -320,7 +325,7 @@ public class MotorReservas
 
     private static SolicitudVenta CrearSolicitud(Reserva reserva)
     {
-        return new SolicitudVenta(reserva.IdSesion, reserva.User_Name, reserva.Zona, reserva.Cantidad);
+        return new SolicitudVenta(reserva.IdSesion, reserva.Cliente, reserva.Zona, reserva.Cantidad);
     }
 
     private Sesion BuscarSesion(string idSesion)

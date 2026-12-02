@@ -16,7 +16,7 @@ public sealed class Reserva
 {
     public int Id { get; }
     public string IdSesion { get; }
-    public string User_Name { get; }
+    public string Cliente { get; }
     public string Zona { get; }
     public int Cantidad { get; }
 
@@ -31,11 +31,11 @@ public sealed class Reserva
     [JsonIgnore] public bool OcupaLugares => Estado is EstadoReserva.Pendiente or EstadoReserva.Confirmada;
 
     // También lo usa System.Text.Json al leer el archivo (los parámetros coinciden con las propiedades).
-    public Reserva(int id, string idSesion, string user_Name, string zona, int cantidad)
+    public Reserva(int id, string idSesion, string cliente, string zona, int cantidad)
     {
         Id = id;
         IdSesion = idSesion;
-        User_Name = user_Name;
+        Cliente = cliente;
         Zona = zona;
         Cantidad = cantidad;
     }

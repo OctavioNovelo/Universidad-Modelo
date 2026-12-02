@@ -4,8 +4,31 @@ using System.Text;
 namespace Ordinario.Boletos;
 
 // ════════ Perfil Cine ════════
-// Todo lo particular del tema vive aquí: catálogo, precio, asignador y comprobante (las reglas están en ReglasCine.cs).
+// Todo lo particular del tema vive aquí: catálogo, reglas, precio, asignador y comprobante.
 // Para otro perfil se crea otro archivo como este y se cambia Program.cs; el motor no se toca.
+
+// Reglas del cine: Centro admite 4 por compra y Lateral 2.
+public class ReglasCine : ReglasVentaBase
+{
+    private readonly Dictionary<string, int> _limitesPorZona = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ["Centro"] = 4,
+        ["Lateral"] = 2
+    };
+
+    // El límite general es el mayor de las zonas; ninguna compra lo supera.
+    public ReglasCine() : base(4)
+    {
+    }
+
+    protected override int ObtenerLimite(Sesion sesion, SolicitudVenta solicitud)
+    {
+        // Si la zona no tiene límite propio usamos el general.
+        return _limitesPorZona.TryGetValue(solicitud.Zona, out int limite)
+            ? Math.Min(limite, LimiteGeneral)
+            : LimiteGeneral;
+    }
+}
 
 // Catálogo de ejemplo del tema Cine: dos sesiones en la Sala 2.
 public static class CatalogoCine
