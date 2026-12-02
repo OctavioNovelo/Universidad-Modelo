@@ -1,0 +1,10 @@
+# Compilación de .NET
+bin/
+obj/
+
+# Estado de ejecución (se genera al usar el programa)
+reservas_*.json
+reservas_*.json.tmp
+
+# macOS
+.DS_Store
