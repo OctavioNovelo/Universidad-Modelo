@@ -40,13 +40,14 @@ public sealed class Reserva
         Cantidad = cantidad;
     }
 
+    // si hay lugares disponibles para la reserva
     internal void Apartar(IEnumerable<string> lugares, decimal importe, int plazo)
     {
-        ExigirEstado(EstadoReserva.EnEspera, "apartar");
+        ExigirEstado(EstadoReserva.EnEspera, "apartar");    // verifica que el estado sea EnEspera
         Lugares = lugares.ToArray();
         Importe = importe;
         Plazo = plazo;
-        Estado = EstadoReserva.Pendiente;
+        Estado = EstadoReserva.Pendiente;   // cambia el estado a pendiente
     }
 
     internal void Confirmar(int folio)
@@ -56,13 +57,13 @@ public sealed class Reserva
         Estado = EstadoReserva.Confirmada;
     }
 
-    // Conserva los lugares e importe como registro; deja de ocuparlos porque cambia el estado.
     internal void Cancelar()
     {
         if (Estado is EstadoReserva.Cancelada or EstadoReserva.Vencida)
         {
             throw new InvalidOperationException($"La reserva {Id} ya está {Estado} y no se puede cancelar.");
         }
+        // conserva los lugares e importe como registro; deja de ocuparlos porque cambia el estado.
         Estado = EstadoReserva.Cancelada;
     }
 

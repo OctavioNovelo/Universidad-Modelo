@@ -16,7 +16,7 @@ public class ReglasCine : ReglasVentaBase
         ["Lateral"] = 2
     };
 
-    // El límite general es el mayor de las zonas; ninguna compra lo supera.
+    // llama al constructor de ReglasVentaBase y le pasa el límite general de 4
     public ReglasCine() : base(4)
     {
     }
